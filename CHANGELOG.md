@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Update the homepage to say over 40 years in business.
 - Present the five recent project photos edge to edge in a pinned Gallery that advances with scrolling.
 - Route the preview contact form through Cloudflare and send lead notifications as Custom Design Windows.
 - Bring a Fort Lauderdale coastal palette to the site and frame the homepage with an Intracoastal view through a Roman shade and linen drapes.

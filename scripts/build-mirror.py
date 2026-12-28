@@ -93,7 +93,8 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
     '''
     themed_intro = 'c.jsxs("div",{className:"home-intro",children:['
     themed_photo = 'c.jsx("div",{className:"home-intro-photo",children:'
-    return app.replace(original, hero + themed_intro + themed_photo)
+    app = app.replace(original, hero + themed_intro + themed_photo)
+    return app.replace('children:"OVER 37 YEARS IN BUSINESS"', 'children:"OVER 40 YEARS IN BUSINESS"')
 
 
 def apply_project_gallery(app: str, base: str) -> str:
