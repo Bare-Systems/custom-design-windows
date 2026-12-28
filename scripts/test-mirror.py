@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that the GitHub Pages build is the original site, not a redesign."""
+"""Verify the captured site, coastal theme and GitHub Pages routes."""
 import json
 import os
 import subprocess
@@ -42,6 +42,15 @@ assert "Fort Lauderdale, FL 33308" not in app, "Legacy ZIP code still present"
 assert "Dale Ellen Iarossi" in app, "Original company history absent"
 assert "Custom Design Windows" in html, "Original page metadata absent"
 
+assert 'id: "home-hero-title"' in app, "Coastal homepage hero missing"
+theme_asset = next((dist / "assets").glob("coastal-*.css"))
+theme_path = base + "assets/" + theme_asset.name
+for image_name in ("intracoastal-window", "intracoastal-window-mobile"):
+    image = next((dist / "assets").glob(f"{image_name}-[0-9a-f]*.webp"))
+    image_path = base + "assets/" + image.name
+    assert f'"{image_path}"' in app, f"Homepage does not reference {image_name}"
+    assert f'rel="preload" as="image" href="{image_path}"' in html, f"Missing preload for {image_name}"
+
 for media in manifest["media"]:
     assert (dist / media["file"]).is_file(), f"Missing original media {media['file']}"
     assert media["source"] not in app, f"External image URL not migrated: {media['file']}"
@@ -49,7 +58,10 @@ for media in manifest["media"]:
 for path in manifest["routes"]:
     entry = dist / (path.lstrip("/") + "/index.html" if path != "/" else "index.html")
     assert entry.is_file(), f"Missing route {path}"
+    entry_html = entry.read_text()
+    assert f'rel="stylesheet" href="{theme_path}"' in entry_html, f"Theme missing from {path}"
     if path != "/":
+        assert 'rel="preload" as="image"' not in entry_html, f"Unexpected hero preload on {path}"
         target = base.rstrip("/") + path
         assert '"' + target + '"' in app, f"Router path not rebased: {path}"
 
@@ -64,4 +76,4 @@ if endpoint:
     assert "Contact request failed" in app, "Form does not await sending result"
 else:
     assert "https://backend.leadconnectorhq.com/external-tracking/events" in app, "Original form integration absent"
-print(f"Verified exact-site snapshot, {len(manifest['routes'])} routes and {len(manifest['media'])} local images")
+print(f"Verified coastal theme, {len(manifest['routes'])} routes and {len(manifest['media'])} captured images")

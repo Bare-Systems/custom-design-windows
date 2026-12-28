@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Publish a faithful static mirror of the original site's compiled React bundle.
+"""Publish the site from the original compiled React bundle and local theme.
 
-Input: versioned HTML, JS, CSS and images under vendor/legacy/.
+Input: captured site under vendor/legacy/ and coastal theme assets under theme/.
 Output: dist/ with GitHub Pages-safe links and real HTML entries for each route.
-Preserves the original site's styling, content, component structure and imagery.
 """
 from __future__ import annotations
 
@@ -17,6 +16,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "vendor" / "legacy"
+THEME = ROOT / "theme"
 DEST = ROOT / "dist"
 CONTACT_ORIGINAL = "https://backend.leadconnectorhq.com/external-tracking/events"
 
@@ -48,6 +48,54 @@ def replace_company_address(app: str) -> str:
     return app
 
 
+def publish_theme_asset(filename: str) -> str:
+    source = THEME / filename
+    content = source.read_bytes()
+    fingerprint = hashlib.sha256(content).hexdigest()[:12]
+    asset = f"assets/{source.stem}-{fingerprint}{source.suffix}"
+    (DEST / asset).write_bytes(content)
+    return asset
+
+
+def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str) -> str:
+    # Keep the original project photo with the introduction below the new hero.
+    intro = 'c.jsxs("div",{className:"max-w-4xl mx-auto px-4 py-12",children:['
+    call_button = (
+        'c.jsx("div",{className:"text-center mb-8",children:c.jsxs("a",'
+        '{href:"tel:954-654-0821",className:"inline-flex items-center justify-center '
+        'gap-2 bg-[#f8f9fa] border border-gray-200 px-6 py-3 rounded-full text-lg '
+        'font-medium hover:bg-gray-50 transition-colors shadow-sm",'
+        'children:[c.jsx("span",{children:"📞"})," Tap to Call Us Now (954) 654-0821"]})}),'
+    )
+    photo = 'c.jsx("div",{className:"mb-12 rounded-lg overflow-hidden relative",children:'
+    original = intro + call_button + photo
+    if app.count(original) != 1:
+        raise ValueError("Cannot safely locate the original homepage introduction")
+
+    hero = f'''
+    c.jsxs("section", {{className: "home-hero", "aria-labelledby": "home-hero-title", children: [
+        c.jsxs("picture", {{className: "home-hero-image", children: [
+            c.jsx("source", {{media: "(width < 640px)", srcSet: {json.dumps(mobile_image)}}}),
+            c.jsx("img", {{src: {json.dumps(desktop_image)}, width: 1902, height: 827,
+                alt: "Linen drapes and a Roman shade frame a view of the Intracoastal Waterway"}})
+        ]}}),
+        c.jsxs("div", {{className: "home-hero-copy", children: [
+            c.jsx("p", {{className: "home-hero-location", children: "Fort Lauderdale, Florida"}}),
+            c.jsxs("h1", {{id: "home-hero-title", children: ["Custom Design", c.jsx("br", {{}}), " Windows"]}}),
+            c.jsx("p", {{className: "home-hero-description", children: "Made-to-measure draperies, shades and blinds."}}),
+            c.jsxs("div", {{className: "home-hero-actions", children: [
+                c.jsx(Te, {{to: {json.dumps(base + 'contact')}, className: "home-hero-consultation",
+                    children: "Free in-home consultation"}}),
+                c.jsx("a", {{href: "tel:954-654-0821", className: "home-hero-phone", children: "(954) 654-0821"}})
+            ]}})
+        ]}})
+    ]}}),
+    '''
+    themed_intro = 'c.jsxs("div",{className:"home-intro",children:['
+    themed_photo = 'c.jsx("div",{className:"home-intro-photo",children:'
+    return app.replace(original, hero + themed_intro + themed_photo)
+
+
 def build() -> None:
     base = validated_base()
     manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
@@ -58,6 +106,9 @@ def build() -> None:
     if DEST.exists():
         shutil.rmtree(DEST)
     shutil.copytree(SNAPSHOT / "assets", DEST / "assets")
+    theme_css = base + publish_theme_asset("coastal.css")
+    desktop_image = base + publish_theme_asset("intracoastal-window.webp")
+    mobile_image = base + publish_theme_asset("intracoastal-window-mobile.webp")
 
     app_file = DEST / manifest["javascript"]
     original = app_file.read_text(encoding="utf-8")
@@ -90,6 +141,20 @@ def build() -> None:
         app = app.replace(needle, '"' + target + '"')
 
     app = replace_company_address(app)
+    app = apply_home_theme(app, base, desktop_image, mobile_image)
+    app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
+    app = app.replace(
+        'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
+        'c.jsx("button",{"aria-label":"Open navigation",className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
+    )
+    app = app.replace(
+        'c.jsx(Dy,{side:"right",className:"bg-[#1a1a1a] text-white border-gray-800 w-[300px] p-6",'
+        'children:c.jsxs("nav",{className:"flex flex-col gap-6 mt-8",children:[',
+        'c.jsx(Dy,{side:"right","aria-describedby":void 0,'
+        'className:"bg-[#1a1a1a] text-white border-gray-800 w-[300px] p-6",'
+        'children:c.jsxs("nav",{className:"flex flex-col gap-6 mt-8",'
+        'children:[c.jsx(oN,{className:"sr-only",children:"Site navigation"}),',
+    )
 
     # By default, preserve the current LeadConnector form integration exactly.
     # Once CONTACT_API_URL is set, send the same existing formData payload to
@@ -159,11 +224,12 @@ def build() -> None:
         encoding="utf-8",
     )
 
-    # The original HTML and CSS remain otherwise untouched.
+    # Load the coastal styles after the captured stylesheet.
     html = (SNAPSHOT / manifest["html"]).read_text(encoding="utf-8")
     html = html.replace('"/' + manifest["javascript"] + '"', '"' + base + compiled_js + '"')
     html = html.replace('"/' + manifest["stylesheet"] + '"', '"' + base + manifest["stylesheet"] + '"')
     html = html.replace('href="/favicon.svg"', 'href="' + base + 'favicon.svg"')
+    html = html.replace("</head>", f'  <link rel="stylesheet" href="{theme_css}">\n  </head>')
     for upstream, local in image_rewrites.items():
         html = html.replace(upstream, local)
 
@@ -182,16 +248,21 @@ def build() -> None:
         ' font-size="20" text-anchor="middle" dominant-baseline="central">CW</text></svg>',
         encoding="utf-8",
     )
+    hero_preload = (
+        f'    <link rel="preload" as="image" href="{mobile_image}" media="(width < 640px)">\n'
+        f'    <link rel="preload" as="image" href="{desktop_image}" media="(min-width: 640px)">\n  </head>'
+    )
     for route in routes:
         target = DEST / route.lstrip("/") / "index.html" if route != "/" else DEST / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(html, encoding="utf-8")
+        route_html = html.replace("  </head>", hero_preload) if route == "/" else html
+        target.write_text(route_html, encoding="utf-8")
     (DEST / "404.html").write_text(html, encoding="utf-8")
     (DEST / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n" if public else "User-agent: *\nDisallow: /\n",
         encoding="utf-8",
     )
-    print(f"Faithful original-site mirror: {len(routes)} routes, {len(image_rewrites)} photos")
+    print(f"Coastal website: {len(routes)} routes, {len(image_rewrites)} captured photos")
     print("GitHub Pages base:", base)
     print("Contact form:", endpoint or CONTACT_ORIGINAL)
     print("Search indexing:", "enabled" if public else "disabled (preview)")

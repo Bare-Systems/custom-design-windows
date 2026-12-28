@@ -1,9 +1,9 @@
-# Custom Design Windows — faithful production-site mirror
+# Custom Design Windows
 
 **Original:** https://www.customdesignwindows.com/  
 **GitHub Pages preview:** https://bare-systems.github.io/custom-design-windows/
 
-This project now serves a snapshot of the **original site's actual compiled React app**, styling, copy, navigation, and images. It is **not a new design**. The repository contains the original HTML, compiled JavaScript/CSS, and 19 copied images under `vendor/legacy/`.
+This project builds on the **original site's compiled React app**. The original HTML, compiled JavaScript/CSS, and 19 captured images live under `vendor/legacy/`. The coastal stylesheet and responsive Intracoastal hero imagery live under `theme/`.
 
 ## Architecture
 
@@ -26,7 +26,7 @@ www.customdesignwindows.com (original)
 bare-systems.github.io/custom-design-windows/
 ```
 
-The build adjusts absolute paths for the GitHub Pages project preview, rewrites original image URLs to self-hosted asset paths, and generates HTML entries for **all eight original routes**: `/`, `/about`, `/window-treatments`, `/solar-screen-shades`, `/gallery`, `/reviews`, `/custom-window-treatments-faq-fort-lauderdale-`, and `/contact`.
+The build adjusts absolute paths for the GitHub Pages project preview, rewrites original image URLs to self-hosted asset paths, applies the coastal theme, and generates HTML entries for **all eight original routes**: `/`, `/about`, `/window-treatments`, `/solar-screen-shades`, `/gallery`, `/reviews`, `/custom-window-treatments-faq-fort-lauderdale-`, and `/contact`.
 
 This is a **compiled snapshot**, not the original unminified React source repository. The captured app is faithful in appearance and content but harder to maintain at a component level without obtaining the original source.
 
