@@ -55,11 +55,16 @@ project_photos = sorted((root / "assets" / "projects").glob("*.webp"))
 assert project_photos, "Recent project photos are missing"
 assert 'className: "project-gallery-stage"' in app, "Pinned project gallery was not built"
 assert "project-gallery-stage" in theme_asset.read_text(), "Pinned project gallery styles are missing"
+gallery_marker = "c.jsx(ProjectGallery, {react: m, jsxRuntime: c, photos: "
+assert gallery_marker in app, "Project gallery photo list is missing"
+slides, _ = json.JSONDecoder().raw_decode(app.split(gallery_marker, 1)[1])
+published_photos = []
 for photo in project_photos:
     image_name = photo.stem
     images = list((dist / "assets").glob(f"{image_name}-*.webp"))
     assert len(images) == 1, f"Expected one published copy of {image_name}"
-    assert f'"src": "{base}assets/{images[0].name}"' in app, f"Gallery does not reference {image_name}"
+    published_photos.append(base + "assets/" + images[0].name)
+assert sorted(slide["src"] for slide in slides) == sorted(published_photos), "Gallery must use each recent project photo once"
 
 for media in manifest["media"]:
     assert (dist / media["file"]).is_file(), f"Missing original media {media['file']}"

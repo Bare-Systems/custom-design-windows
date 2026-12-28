@@ -56,17 +56,13 @@ function ProjectGallery({ react, jsxRuntime, photos, resetScroll }) {
             children: [
                 jsx("div", {
                     className: "project-gallery-photos",
-                    children: photos.map((photo, index) => jsx("div", {
+                    children: photos.map(({ position, ...photo }, index) => jsx("div", {
                         className: "project-gallery-slide",
                         "data-active": index === activeIndex ? "" : undefined,
-                        "data-fill": photo.width >= 1000 && photo.width > photo.height ? "" : undefined,
                         "aria-hidden": index !== activeIndex,
-                        style: {
-                            "--project-photo": `url(${JSON.stringify(photo.src)})`,
-                            "--project-photo-width": photo.width,
-                        },
                         children: jsx("img", {
                             ...photo,
+                            style: { objectPosition: position },
                             decoding: "async",
                             fetchpriority: index === 0 ? "high" : "low",
                         }),
