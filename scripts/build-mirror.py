@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish the site from the original compiled React bundle and local theme.
 
-Input: captured site under vendor/legacy/ and coastal theme assets under theme/.
+Input: captured site under vendor/legacy/, coastal theme under theme/, and project photos under assets/projects/.
 Output: dist/ with GitHub Pages-safe links and real HTML entries for each route.
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "vendor" / "legacy"
 THEME = ROOT / "theme"
+PROJECT_PHOTOS = ROOT / "assets" / "projects"
 DEST = ROOT / "dist"
 CONTACT_ORIGINAL = "https://backend.leadconnectorhq.com/external-tracking/events"
 
@@ -48,8 +49,7 @@ def replace_company_address(app: str) -> str:
     return app
 
 
-def publish_theme_asset(filename: str) -> str:
-    source = THEME / filename
+def publish_asset(source: Path) -> str:
     content = source.read_bytes()
     fingerprint = hashlib.sha256(content).hexdigest()[:12]
     asset = f"assets/{source.stem}-{fingerprint}{source.suffix}"
@@ -96,6 +96,26 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
     return app.replace(original, hero + themed_intro + themed_photo)
 
 
+def add_recent_project_photos(app: str, base: str) -> str:
+    examples = (
+        ("patterned-bedroom-drapery.webp", "Floor-to-ceiling patterned drapery in a bedroom with yellow bedding"),
+        ("kitchen-corner-shades.webp", "Light-filtering Roman shades on two windows above a corner kitchen counter"),
+        ("layered-bedroom-drapery.webp", "Sheer curtains framed by gray floor-length drapes in a bedroom"),
+    )
+    heading = 'c.jsx("h2",{className:"text-2xl font-bold text-center mb-8",children:"RECENT PROJECTS"}),'
+    if app.count(heading) != 1:
+        raise ValueError("Cannot safely locate the recent projects section")
+
+    images = [{"src": base + publish_asset(PROJECT_PHOTOS / filename), "alt": alt} for filename, alt in examples]
+    gallery_row = f'''
+        c.jsx("div", {{className: "grid md:grid-cols-3 gap-4 mb-6", children:
+            {json.dumps(images)}.map(photo => c.jsx("img", {{...photo, width: 1320, height: 990,
+                className: "w-full h-auto rounded-lg", loading: "lazy", decoding: "async"}}, photo.src))
+        }}),
+    '''
+    return app.replace(heading, heading + gallery_row)
+
+
 def build() -> None:
     base = validated_base()
     manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
@@ -106,9 +126,9 @@ def build() -> None:
     if DEST.exists():
         shutil.rmtree(DEST)
     shutil.copytree(SNAPSHOT / "assets", DEST / "assets")
-    theme_css = base + publish_theme_asset("coastal.css")
-    desktop_image = base + publish_theme_asset("intracoastal-window.webp")
-    mobile_image = base + publish_theme_asset("intracoastal-window-mobile.webp")
+    theme_css = base + publish_asset(THEME / "coastal.css")
+    desktop_image = base + publish_asset(THEME / "intracoastal-window.webp")
+    mobile_image = base + publish_asset(THEME / "intracoastal-window-mobile.webp")
 
     app_file = DEST / manifest["javascript"]
     original = app_file.read_text(encoding="utf-8")
@@ -142,6 +162,7 @@ def build() -> None:
 
     app = replace_company_address(app)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
+    app = add_recent_project_photos(app, base)
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',

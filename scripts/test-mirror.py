@@ -51,6 +51,11 @@ for image_name in ("intracoastal-window", "intracoastal-window-mobile"):
     assert f'"{image_path}"' in app, f"Homepage does not reference {image_name}"
     assert f'rel="preload" as="image" href="{image_path}"' in html, f"Missing preload for {image_name}"
 
+for image_name in ("patterned-bedroom-drapery", "kitchen-corner-shades", "layered-bedroom-drapery"):
+    images = list((dist / "assets").glob(f"{image_name}-*.webp"))
+    assert len(images) == 1, f"Expected one published copy of {image_name}"
+    assert f'"src": "{base}assets/{images[0].name}"' in app, f"Gallery does not reference {image_name}"
+
 for media in manifest["media"]:
     assert (dist / media["file"]).is_file(), f"Missing original media {media['file']}"
     assert media["source"] not in app, f"External image URL not migrated: {media['file']}"
