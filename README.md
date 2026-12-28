@@ -34,7 +34,7 @@ This is a **compiled snapshot**, not the original unminified React source reposi
 
 The original contact form posts a LeadConnector-style payload to `https://backend.leadconnectorhq.com/external-tracking/events`. It includes `formData.first_name`, `email`, `phone`, `contact.service_needed`, and `contact.contact_notes`, as well as tracking metadata. The **original frontend does not verify the HTTP response** before reporting success; email delivery by that service cannot be established from the browser bundle alone.
 
-A replacement Cloudflare Worker has been scaffolded at `worker/`. It accepts the **same** form payload:
+The GitHub Pages contact form uses the Cloudflare Worker at `worker/`. It accepts the **same** form payload:
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ A replacement Cloudflare Worker has been scaffolded at `worker/`. It accepts the
 | `OPTIONS` | `/api/contact` | Browser CORS preflight |
 | `POST` | `/api/contact` | Validate original form payload, send via Cloudflare Email Service, return `{"ok":true}` **only on provider acceptance** |
 
-The eventual URL is `https://api.customdesignwindows.com/api/contact`. The Worker sends to `customdesignwindows1@gmail.com` and sets the visitor's email as `reply_to`. Invalid input returns 400; disallowed origin 403; missing email configuration 503; upstream failure 502.
+The preview endpoint is `https://custom-design-windows-api.joseph-caruso-pc.workers.dev/api/contact`. The Worker sends to `customdesignwindows1@gmail.com` with the display name **Custom Design Windows** and sets Reply-To to the visitor's email. Invalid input returns 400, a disallowed origin returns 403, missing email configuration returns 503, and an upstream failure returns 502.
 
-**Not yet live:** The Worker needs an onboarded Cloudflare Email Sending domain, a verified Gmail destination, and deployment before mail delivery works. By default the preview retains the original form endpoint. When you set GitHub Actions variable `CONTACT_API_URL` to the new Worker URL, the build changes the original POST to the Worker and waits for a successful HTTP response before showing the original success message.
+The GitHub Actions variable `CONTACT_API_URL` selects the Worker endpoint. The form waits for a successful Worker response before showing its confirmation. Leaving the variable unset builds the form with the original LeadConnector integration.
 
 ### Worker configuration
 
@@ -53,16 +53,14 @@ The eventual URL is `https://api.customdesignwindows.com/api/contact`. The Worke
 | Binding | Value / purpose |
 | --- | --- |
 | `CONTACT_TO_EMAIL` | `customdesignwindows1@gmail.com` |
-| `CONTACT_FROM_EMAIL` | `inquiries@customdesignwindows.com` — sender domain must be onboarded to Cloudflare Email Sending |
+| `CONTACT_FROM_EMAIL` | `custom-design-windows-api@joseph-caruso-pc.workers.dev` — Cloudflare-managed sender |
 | `ALLOWED_ORIGINS` | GitHub Pages preview and both production website origins |
 
 The Worker uses Cloudflare's native `[[send_email]]` binding with `destination_address = "customdesignwindows1@gmail.com"`. It needs no email provider API key.
 
 **Cloudflare dashboard setup:**
 
-1. Under **Compute → Email Service → Email Routing → Destination Addresses**, add and verify your recipient inbox. Cloudflare sends a confirmation email to it.
-2. The sender domain must use Cloudflare DNS. Under **Compute → Email Service → Email Sending**, onboard `customdesignwindows.com` once the zone is active. Do **not** enable Email Routing or replace existing business MX records.
-3. Deploy the Worker after Email Service is ready:
+The business Gmail address is verified under **Compute → Email Service → Email Routing → Destination Addresses**. The `workers.dev` sender can send to verified destinations using the account's Cloudflare-managed address. To redeploy the Worker locally:
 
 ```bash
 cd worker
@@ -70,9 +68,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-To test before moving the business domain, an already-onboarded Cloudflare sender domain can be used temporarily, along with a verified address you control.
-
-Once the domain is managed as a Cloudflare zone, attach the Worker **Custom Domain** `api.customdesignwindows.com` in the dashboard, or uncomment the `[[routes]]` stanza in `wrangler.toml`. The custom domain is **not** configured yet.
+When `customdesignwindows.com` is managed as a Cloudflare zone, onboard it for Email Sending before using `inquiries@customdesignwindows.com`. To use a branded API endpoint, attach `api.customdesignwindows.com` as a Worker **Custom Domain** and update `CONTACT_API_URL`.
 
 The optional **Deploy contact API Worker (manual)** workflow needs GitHub Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. It is deliberately manual-only until configured. Implement bot protection/rate limits before production; CORS alone is not spam protection.
 
@@ -85,7 +81,7 @@ GitHub Actions **repository variables**:
 | Variable | Preview default | Production setting |
 | --- | --- | --- |
 | `SITE_BASE` | `/custom-design-windows/` | `/` |
-| `CONTACT_API_URL` | unset (original endpoint) | `https://api.customdesignwindows.com/api/contact` after Worker is ready |
+| `CONTACT_API_URL` | Worker endpoint on `workers.dev` | `https://api.customdesignwindows.com/api/contact` once attached |
 | `ALLOW_INDEXING` | `0` | `1` only after domain cutover |
 
 No repository secret is needed for Pages itself.
@@ -103,7 +99,7 @@ To publish manually without CI, upload `dist/` to a static host. A production-ro
 ## Before moving the real domain
 
 1. Compare the eight routes on desktop and mobile with the current live website.
-2. Onboard the sending domain in Cloudflare, verify the recipient, configure the Worker, and test successful/failed submissions.
+2. Verify contact form delivery on the production origin.
 3. Add bot/rate-limit protection; review customer data handling.
 4. Add the GitHub Pages custom domain `customdesignwindows.com`, set `SITE_BASE=/`, and change **website** DNS while preserving all existing email MX/SPF/DKIM records.
 5. Connect `api.customdesignwindows.com`, set `CONTACT_API_URL`, and then enable search indexing.

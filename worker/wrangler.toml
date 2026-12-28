@@ -1,10 +1,11 @@
 name = "custom-design-windows-api"
 main = "src/index.js"
 compatibility_date = "2026-11-17"
+workers_dev = true
 
 [vars]
 CONTACT_TO_EMAIL = "customdesignwindows1@gmail.com"
-CONTACT_FROM_EMAIL = "inquiries@customdesignwindows.com"
+CONTACT_FROM_EMAIL = "custom-design-windows-api@joseph-caruso-pc.workers.dev"
 ALLOWED_ORIGINS = "https://bare-systems.github.io,https://customdesignwindows.com,https://www.customdesignwindows.com"
 
 # Allow sending only to the verified destination Gmail address.
