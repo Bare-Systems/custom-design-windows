@@ -34,7 +34,7 @@ This is a **compiled snapshot**, not the original unminified React source reposi
 
 The original contact form posts a LeadConnector-style payload to `https://backend.leadconnectorhq.com/external-tracking/events`. It includes `formData.first_name`, `email`, `phone`, `contact.service_needed`, and `contact.contact_notes`, as well as tracking metadata. The **original frontend does not verify the HTTP response** before reporting success; email delivery by that service cannot be established from the browser bundle alone.
 
-The GitHub Pages contact form uses the Cloudflare Worker at `worker/`. It accepts the **same** form payload:
+The GitHub Pages contact form currently uses LeadConnector. A deployed Cloudflare Worker at `worker/` accepts the **same** form payload:
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ The GitHub Pages contact form uses the Cloudflare Worker at `worker/`. It accept
 | `OPTIONS` | `/api/contact` | Browser CORS preflight |
 | `POST` | `/api/contact` | Validate original form payload, send via Cloudflare Email Service, return `{"ok":true}` **only on provider acceptance** |
 
-The preview endpoint is `https://custom-design-windows-api.joseph-caruso-pc.workers.dev/api/contact`. The Worker sends to `customdesignwindows1@gmail.com` with the display name **Custom Design Windows** and sets Reply-To to the visitor's email. Invalid input returns 400, a disallowed origin returns 403, missing email configuration returns 503, and an upstream failure returns 502.
+The staged Worker endpoint is `https://custom-design-windows-api.joseph-caruso-pc.workers.dev/api/contact`. The Worker sends to `customdesignwindows1@gmail.com` with the display name **Custom Design Windows** and sets Reply-To to the visitor's email. Invalid input returns 400, a disallowed origin returns 403, missing email configuration returns 503, and an upstream failure returns 502.
 
-The GitHub Actions variable `CONTACT_API_URL` selects the Worker endpoint. The form waits for a successful Worker response before showing its confirmation. Leaving the variable unset builds the form with the original LeadConnector integration.
+The GitHub Actions variable `CONTACT_API_URL` selects the Worker endpoint. It is currently unset, so the form uses the original integration. Cloudflare reported Gmail accepted messages during cutover testing. Confirm that a test notification is visible in the business inbox before enabling the Worker endpoint again. A successful Worker response reflects Cloudflare's acceptance of the submission for sending.
 
 ### Worker configuration
 
@@ -81,7 +81,7 @@ GitHub Actions **repository variables**:
 | Variable | Preview default | Production setting |
 | --- | --- | --- |
 | `SITE_BASE` | `/custom-design-windows/` | `/` |
-| `CONTACT_API_URL` | Worker endpoint on `workers.dev` | `https://api.customdesignwindows.com/api/contact` once attached |
+| `CONTACT_API_URL` | Unset while confirming inbox placement | `https://api.customdesignwindows.com/api/contact` once attached and verified |
 | `ALLOW_INDEXING` | `0` | `1` only after domain cutover |
 
 No repository secret is needed for Pages itself.
