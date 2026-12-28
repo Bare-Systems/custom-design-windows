@@ -51,7 +51,10 @@ for image_name in ("intracoastal-window", "intracoastal-window-mobile"):
     assert f'"{image_path}"' in app, f"Homepage does not reference {image_name}"
     assert f'rel="preload" as="image" href="{image_path}"' in html, f"Missing preload for {image_name}"
 
-for image_name in ("patterned-bedroom-drapery", "kitchen-corner-shades", "layered-bedroom-drapery"):
+project_photos = sorted((root / "assets" / "projects").glob("*.webp"))
+assert project_photos, "Recent project photos are missing"
+for photo in project_photos:
+    image_name = photo.stem
     images = list((dist / "assets").glob(f"{image_name}-*.webp"))
     assert len(images) == 1, f"Expected one published copy of {image_name}"
     assert f'"src": "{base}assets/{images[0].name}"' in app, f"Gallery does not reference {image_name}"

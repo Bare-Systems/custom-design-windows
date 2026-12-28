@@ -98,22 +98,27 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
 
 def add_recent_project_photos(app: str, base: str) -> str:
     examples = (
-        ("patterned-bedroom-drapery.webp", "Floor-to-ceiling patterned drapery in a bedroom with yellow bedding"),
-        ("kitchen-corner-shades.webp", "Light-filtering Roman shades on two windows above a corner kitchen counter"),
-        ("layered-bedroom-drapery.webp", "Sheer curtains framed by gray floor-length drapes in a bedroom"),
+        ("patterned-bedroom-drapery.webp", 1320, 990, "Floor-to-ceiling patterned drapery in a bedroom with yellow bedding"),
+        ("kitchen-corner-shades.webp", 1320, 990, "Light-filtering Roman shades on two windows above a corner kitchen counter"),
+        ("layered-bedroom-drapery.webp", 1320, 990, "Sheer curtains framed by gray floor-length drapes in a bedroom"),
+        ("ocean-view-bedroom-shades.webp", 1320, 990, "Roller shades and patterned drapes on two ocean-view bedroom windows"),
+        ("ocean-view-living-room-drapery.webp", 990, 1320, "Patterned drapes frame an ocean view in a living room"),
     )
     heading = 'c.jsx("h2",{className:"text-2xl font-bold text-center mb-8",children:"RECENT PROJECTS"}),'
     if app.count(heading) != 1:
         raise ValueError("Cannot safely locate the recent projects section")
 
-    images = [{"src": base + publish_asset(PROJECT_PHOTOS / filename), "alt": alt} for filename, alt in examples]
-    gallery_row = f'''
-        c.jsx("div", {{className: "grid md:grid-cols-3 gap-4 mb-6", children:
-            {json.dumps(images)}.map(photo => c.jsx("img", {{...photo, width: 1320, height: 990,
+    images = [
+        {"src": base + publish_asset(PROJECT_PHOTOS / filename), "alt": alt, "width": width, "height": height}
+        for filename, width, height, alt in examples
+    ]
+    gallery = f'''
+        c.jsx("div", {{className: "grid items-start md:grid-cols-3 gap-4 mb-6", children:
+            {json.dumps(images)}.map(photo => c.jsx("img", {{...photo,
                 className: "w-full h-auto rounded-lg", loading: "lazy", decoding: "async"}}, photo.src))
         }}),
     '''
-    return app.replace(heading, heading + gallery_row)
+    return app.replace(heading, heading + gallery)
 
 
 def build() -> None:
