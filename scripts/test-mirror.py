@@ -53,6 +53,8 @@ for image_name in ("intracoastal-window", "intracoastal-window-mobile"):
 
 project_photos = sorted((root / "assets" / "projects").glob("*.webp"))
 assert project_photos, "Recent project photos are missing"
+assert 'className: "project-gallery-stage"' in app, "Pinned project gallery was not built"
+assert "project-gallery-stage" in theme_asset.read_text(), "Pinned project gallery styles are missing"
 for photo in project_photos:
     image_name = photo.stem
     images = list((dist / "assets").glob(f"{image_name}-*.webp"))

@@ -96,29 +96,51 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
     return app.replace(original, hero + themed_intro + themed_photo)
 
 
-def add_recent_project_photos(app: str, base: str) -> str:
+def apply_project_gallery(app: str, base: str) -> str:
     examples = (
+        ("ocean-view-bedroom-shades.webp", 1320, 990, "Roller shades and patterned drapes on two ocean-view bedroom windows"),
+        ("ocean-view-living-room-drapery.webp", 990, 1320, "Patterned drapes frame an ocean view in a living room"),
         ("patterned-bedroom-drapery.webp", 1320, 990, "Floor-to-ceiling patterned drapery in a bedroom with yellow bedding"),
         ("kitchen-corner-shades.webp", 1320, 990, "Light-filtering Roman shades on two windows above a corner kitchen counter"),
         ("layered-bedroom-drapery.webp", 1320, 990, "Sheer curtains framed by gray floor-length drapes in a bedroom"),
-        ("ocean-view-bedroom-shades.webp", 1320, 990, "Roller shades and patterned drapes on two ocean-view bedroom windows"),
-        ("ocean-view-living-room-drapery.webp", 990, 1320, "Patterned drapes frame an ocean view in a living room"),
     )
-    heading = 'c.jsx("h2",{className:"text-2xl font-bold text-center mb-8",children:"RECENT PROJECTS"}),'
-    if app.count(heading) != 1:
-        raise ValueError("Cannot safely locate the recent projects section")
+    captured_photos = {
+        "f4d8730b-7a59-4d17-9f7b-7b2ead902d05.jpg": (550, 414, "Ivory drapes around a living room bay window"),
+        "9d07dc46-9c0a-4a63-89fd-751e3358e22e.jpg": (533, 400, "A wide roller shade framed by patterned living room drapes"),
+        "ef7a7b43-ba1b-4a69-a64a-b3fb6f7572e3.jpg": (300, 400, "Gray corner drapes and translucent shades beside white planters"),
+        "993624d3-ce9a-409a-835e-789f58545ec5.jpg": (300, 400, "Green outdoor curtains on a pergola beside a pool"),
+        "16fe14b3-de30-47e4-a9d2-7f0c39e8fffd.jpg": (533, 400, "Cream corner drapes topped with a floral valance"),
+        "9ffc36f6-6b7d-4206-930f-286a5afad662.jpg": (308, 400, "Floor-length drapes and a floral valance around adjoining windows"),
+    }
+    old_gallery = re.search(
+        r'mN=\(\)=>\{const e=(?P<images>\[[^\]]+\]);return c\.jsxs\(Yn,\{children:\['
+        r'(?P<metadata>c\.jsx\(qn,\{title:"Gallery",description:"[^"]+"\}\)),(?P<content>.*?)\},(?=vN=\(\)=>)',
+        app,
+        re.S,
+    )
+    if not old_gallery:
+        raise ValueError("Cannot safely locate the original gallery page")
+    content = old_gallery["content"]
+    featured = re.search(r'c\.jsx\("img",\{src:("[^"]+"),alt:"Recent Project"', content)
+    contact = re.search(r'c\.jsx\(Te,\{to:"[^"]+",className:"[^"]+",children:"Get a FREE 1st Time In-Home Consultation Today"\}\)', content)
+    if not featured or not contact:
+        raise ValueError("Cannot locate the original gallery photo or consultation link")
 
     images = [
         {"src": base + publish_asset(PROJECT_PHOTOS / filename), "alt": alt, "width": width, "height": height}
         for filename, width, height, alt in examples
     ]
-    gallery = f'''
-        c.jsx("div", {{className: "grid items-start md:grid-cols-3 gap-4 mb-6", children:
-            {json.dumps(images)}.map(photo => c.jsx("img", {{...photo,
-                className: "w-full h-auto rounded-lg", loading: "lazy", decoding: "async"}}, photo.src))
-        }}),
-    '''
-    return app.replace(heading, heading + gallery)
+    for src in [json.loads(featured[1]), *json.loads(old_gallery["images"])]:
+        width, height, alt = captured_photos[Path(src).name]
+        images.append({"src": src, "alt": alt, "width": width, "height": height})
+
+    gallery = f'''mN=()=>c.jsxs(Yn, {{children: [
+        {old_gallery["metadata"]},
+        c.jsx(ProjectGallery, {{react: m, jsxRuntime: c, photos: {json.dumps(images)},
+            resetScroll: m.useContext(Ka).navigationType === "PUSH"}}),
+        c.jsx("div", {{className: "project-gallery-contact", children: {contact[0]}}})
+    ]}}),'''
+    return app[:old_gallery.start()] + gallery + app[old_gallery.end():]
 
 
 def build() -> None:
@@ -167,7 +189,7 @@ def build() -> None:
 
     app = replace_company_address(app)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
-    app = add_recent_project_photos(app, base)
+    app = apply_project_gallery(app, base)
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
@@ -235,7 +257,8 @@ def build() -> None:
         raise ValueError("Cannot locate the original Houzz share tile safely")
     app = app.replace(localized_credit, replacement_credit)
 
-    app_file.write_text(runtime + marker + app, encoding="utf-8")
+    gallery_component = (THEME / "project-gallery.js").read_text(encoding="utf-8")
+    app_file.write_text(runtime + marker + app + "\n" + gallery_component, encoding="utf-8")
     if "https://vibe.filesafe.space/" in app_file.read_text(encoding="utf-8"):
         raise ValueError("Unmigrated gallery images remain in JS")
 
