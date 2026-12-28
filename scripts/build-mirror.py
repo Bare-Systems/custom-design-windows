@@ -28,6 +28,26 @@ def validated_base() -> str:
     return base
 
 
+def replace_company_address(app: str) -> str:
+    paragraph = 'c.jsx("p",{className:"%s",children:"%s"})'
+    address_locations = (
+        ("header", "text-sm text-gray-300 mt-1", False),
+        ("footer", "text-sm", True),
+        ("contact page", "text-lg", True),
+    )
+    for section, first_line_class, has_suite in address_locations:
+        city_class = first_line_class.removesuffix(" mt-1")
+        lines = [paragraph % (first_line_class, "2460 E Commercial Blvd.")]
+        if has_suite:
+            lines.append(paragraph % (city_class, "Suite 204"))
+        lines.append(paragraph % (city_class, "Fort Lauderdale, FL 33308"))
+        original = ",".join(lines)
+        if app.count(original) != 1:
+            raise ValueError(f"Cannot safely locate the original company address in the {section}")
+        app = app.replace(original, paragraph % (first_line_class, "Fort Lauderdale, Florida"))
+    return app
+
+
 def build() -> None:
     base = validated_base()
     manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
@@ -59,7 +79,7 @@ def build() -> None:
         app = app.replace(upstream, local)
 
     # Original React Router uses absolute paths. This affects the APP CODE only,
-    # not vendor libraries: retain exact components and all their original text.
+    # not vendor libraries.
     for route in sorted(routes, key=len, reverse=True):
         if not re.fullmatch(r"/[A-Za-z0-9/-]*", route):
             raise ValueError("Unsafe route string in original manifest: " + route)
@@ -68,6 +88,8 @@ def build() -> None:
         if needle not in app:
             raise ValueError("Missing route in compiled original: " + route)
         app = app.replace(needle, '"' + target + '"')
+
+    app = replace_company_address(app)
 
     # By default, preserve the current LeadConnector form integration exactly.
     # Once CONTACT_API_URL is set, send the same existing formData payload to

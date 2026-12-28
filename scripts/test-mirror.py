@@ -35,6 +35,10 @@ assert "https://avatars.githubusercontent.com/u/262714297?v=4" in app, "GitHub b
 assert "Share This Page" not in app, "Legacy share heading still present"
 assert "https://www.houzz.com" not in app, "Legacy Houzz link still present"
 assert "We Accept All Major Credit Cards" in app, "Adjacent payment tile was changed"
+assert app.count('children:"Fort Lauderdale, Florida"') == 3, "Missing city-only company address"
+assert "2460 E Commercial Blvd." not in app, "Legacy street address still present"
+assert "Suite 204" not in app, "Legacy suite number still present"
+assert "Fort Lauderdale, FL 33308" not in app, "Legacy ZIP code still present"
 assert "Dale Ellen Iarossi" in app, "Original company history absent"
 assert "Custom Design Windows" in html, "Original page metadata absent"
 
