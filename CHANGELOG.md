@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Replace the homepage’s closing sections and the shared footer with a coastal consultation area, an Intracoastal window view, and compact navigation and contact details.
 - Remove the Twitter and chat-bubble icons from the shared footer.
 - Link the shared footer LinkedIn icon to Dale Iarossi’s profile.
 - Link the shared footer Instagram icon to Custom Design Windows on Instagram.

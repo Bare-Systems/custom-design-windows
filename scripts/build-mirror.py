@@ -33,7 +33,6 @@ def replace_company_address(app: str) -> str:
     paragraph = 'c.jsx("p",{className:"%s",children:"%s"})'
     address_locations = (
         ("header", "text-sm text-gray-300 mt-1", False),
-        ("footer", "text-sm", True),
         ("contact page", "text-lg", True),
     )
     for section, first_line_class, has_suite in address_locations:
@@ -57,37 +56,28 @@ def publish_asset(source: Path) -> str:
     return asset
 
 
-def update_social_links(app: str) -> str:
-    facebook = "https://www.facebook.com/customdesignwindows/"
-    homepage_link = 'href:"https://facebook.com"'
-    if app.count(homepage_link) != 1:
-        raise ValueError("Cannot safely locate the homepage Facebook link")
-    app = app.replace(homepage_link, f'href:"{facebook}"')
+def apply_coastal_footer(app: str, base: str, image: str) -> str:
+    legacy_footer = re.search(
+        r'aN=\[\{name:"HOME",path:"[^"]+"\}.*?\],lN=\(\)=>c\.jsx\("footer",.*?,(?=Yn=\(\{children:)',
+        app,
+    )
+    if not legacy_footer:
+        raise ValueError("Cannot safely locate the original shared footer")
+    footer = (
+        'lN=()=>c.jsx(CoastalFooter,{jsxRuntime:c,Link:Te,'
+        f'base:{json.dumps(base)},image:{json.dumps(image)},icons:[P1,R1,j1]' + '}),'
+    )
+    app = app[:legacy_footer.start()] + footer + app[legacy_footer.end():]
 
-    footer_anchor = (
-        'c.jsx("a",{href:"#",className:"w-10 h-10 rounded-full border border-white flex items-center '
-        'justify-center hover:bg-white hover:text-[#4a4a4a] transition-colors",children:c.jsx(%s,{size:20})})'
+    homepage_tail = re.search(
+        r',c\.jsx\("div",\{className:"bg-\[#0f172a\] text-white py-4 text-center",'
+        r'children:c\.jsxs\("p",\{className:"text-lg",children:\[c\.jsx\("span",'
+        r'\{className:"text-\[#b8a970\] font-bold",children:"NEW!"\}\).*?(?=\]\}\),cN=\(\)=>)',
+        app,
     )
-    footer_links = (
-        ("Custom Design Windows on Facebook", "P1", facebook),
-        ("Custom Design Windows on Instagram", "R1", "https://www.instagram.com/customdesignwindows"),
-        ("Dale Iarossi on LinkedIn", "j1", "https://www.linkedin.com/in/dale-iarossi-1387bb2b/"),
-    )
-    for label, icon, destination in footer_links:
-        footer_link = footer_anchor % icon
-        if app.count(footer_link) != 1:
-            raise ValueError(f"Cannot safely locate the footer link for {label}")
-        footer_destination = (
-            f'href:"{destination}",target:"_blank",rel:"noopener noreferrer",'
-            f'"aria-label":"{label}"'
-        )
-        app = app.replace(footer_link, footer_link.replace('href:"#"', footer_destination))
-    for label, icon in (("Twitter", "L1"), ("chat", "A1")):
-        placeholder = (footer_anchor % icon) + ","
-        if app.count(placeholder) != 1:
-            raise ValueError(f"Cannot safely locate the footer {label} icon")
-        app = app.replace(placeholder, "")
-    return app
+    if not homepage_tail:
+        raise ValueError("Cannot safely locate the original homepage footer sections")
+    return app[:homepage_tail.start()] + app[homepage_tail.end():]
 
 
 def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str) -> str:
@@ -126,8 +116,7 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
     '''
     themed_intro = 'c.jsxs("div",{className:"home-intro",children:['
     themed_photo = 'c.jsx("div",{className:"home-intro-photo",children:'
-    app = app.replace(original, hero + themed_intro + themed_photo)
-    return app.replace('children:"OVER 37 YEARS IN BUSINESS"', 'children:"OVER 40 YEARS IN BUSINESS"')
+    return app.replace(original, hero + themed_intro + themed_photo)
 
 
 def apply_project_gallery(app: str, base: str) -> str:
@@ -191,6 +180,7 @@ def build() -> None:
     theme_css = base + publish_asset(THEME / "coastal.css")
     desktop_image = base + publish_asset(THEME / "intracoastal-window.webp")
     mobile_image = base + publish_asset(THEME / "intracoastal-window-mobile.webp")
+    footer_image = base + publish_asset(THEME / "intracoastal-footer.webp")
 
     app_file = DEST / manifest["javascript"]
     original = app_file.read_text(encoding="utf-8")
@@ -223,7 +213,7 @@ def build() -> None:
         app = app.replace(needle, '"' + target + '"')
 
     app = replace_company_address(app)
-    app = update_social_links(app)
+    app = apply_coastal_footer(app, base, footer_image)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
     app = apply_project_gallery(app, base)
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
@@ -261,40 +251,11 @@ def build() -> None:
         if app.count(legacy_call) != 1:
             raise ValueError("Cannot safely locate the original contact form POST")
         app = app.replace(legacy_call, upgraded_call)
-    # Brand attribution: replace the original "Share This Page" Houzz tile
-    # with the Bare Systems GitHub organization credit and its official avatar.
-    # Keep the adjacent credit-card acceptance tile and all page layout intact.
-    legacy_credit = (
-        'c.jsxs("div",{className:"text-center",children:['
-        'c.jsx("h3",{className:"font-bold mb-4",children:"Share This Page"}),'
-        'c.jsx("a",{href:"https://www.houzz.com",target:"_blank",'
-        'rel:"noreferrer",className:"inline-block",children:c.jsx("img",'
-        '{src:"https://vibe.filesafe.space/1777487375540227367/assets/'
-        '19533971-2662-4546-be89-ad9e0c3aa585.png",alt:"Houzz",'
-        'className:"w-20 mx-auto"})})]})'
-    )
-    replacement_credit = (
-        'c.jsxs("div",{className:"text-center",children:['
-        'c.jsx("h3",{className:"font-bold mb-4",children:"Made by BareSystems"}),'
-        'c.jsx("a",{href:"https://github.com/Bare-Systems",target:"_blank",'
-        'rel:"noopener noreferrer",className:"inline-block",'
-        '"aria-label":"BareSystems on GitHub",children:c.jsx("img",'
-        '{src:"https://avatars.githubusercontent.com/u/262714297?v=4",'
-        'alt:"BareSystems bear logo",className:"w-20 mx-auto"})})]})'
-    )
-    # Image URLs are normally localized earlier in the build; match the
-    # rewritten local path as well as the unmodified original text.
-    localized_credit = legacy_credit.replace(
-        "https://vibe.filesafe.space/1777487375540227367/assets/"
-        "19533971-2662-4546-be89-ad9e0c3aa585.png",
-        base + "assets/19533971-2662-4546-be89-ad9e0c3aa585.png",
-    )
-    if app.count(localized_credit) != 1:
-        raise ValueError("Cannot locate the original Houzz share tile safely")
-    app = app.replace(localized_credit, replacement_credit)
-
-    gallery_component = (THEME / "project-gallery.js").read_text(encoding="utf-8")
-    app_file.write_text(runtime + marker + app + "\n" + gallery_component, encoding="utf-8")
+    theme_components = [
+        (THEME / filename).read_text(encoding="utf-8")
+        for filename in ("project-gallery.js", "coastal-footer.js")
+    ]
+    app_file.write_text("\n".join([runtime + marker + app, *theme_components]), encoding="utf-8")
     if "https://vibe.filesafe.space/" in app_file.read_text(encoding="utf-8"):
         raise ValueError("Unmigrated gallery images remain in JS")
 

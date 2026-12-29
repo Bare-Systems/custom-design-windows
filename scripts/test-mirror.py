@@ -26,16 +26,17 @@ subprocess.run(
     ["node", "--check", str(dist / mirror["javascript"])],
     check=True,
 )
-assert '"aria-label":"BareSystems on GitHub"' in app, "BareSystems credit must be valid JavaScript"
-
 assert "Custom Design Windows" in app, "Original content absent"
+assert "lN=()=>c.jsx(CoastalFooter," in app, "Shared coastal footer missing"
 assert "Made by BareSystems" in app, "BareSystems credit was not rendered"
 assert "https://github.com/Bare-Systems" in app, "BareSystems GitHub link missing"
-assert "https://avatars.githubusercontent.com/u/262714297?v=4" in app, "GitHub bear avatar missing"
-assert "Share This Page" not in app, "Legacy share heading still present"
-assert "https://www.houzz.com" not in app, "Legacy Houzz link still present"
-assert "We Accept All Major Credit Cards" in app, "Adjacent payment tile was changed"
-assert app.count('children:"Fort Lauderdale, Florida"') == 3, "Missing city-only company address"
+assert "Major credit cards accepted" in app, "Payment information missing"
+assert "Over 40 years serving Broward County." in app, "Local experience missing from footer"
+assert "Reduce your energy costs with stylish and functional Solar Screen Shades!" not in app, "Legacy promo still present"
+assert "Proudly Serving Broward County, Florida | Like" not in app, "Legacy Facebook strip still present"
+assert "Credit Cards Accepted" not in app, "Legacy payment logo tile still present"
+assert app.count('children:"Fort Lauderdale, Florida"') == 2, "Missing city-only header or Contact address"
+assert 'className: "coastal-footer-location", children: "Fort Lauderdale, Florida"' in app, "Footer location missing"
 assert "2460 E Commercial Blvd." not in app, "Legacy street address still present"
 assert "Suite 204" not in app, "Legacy suite number still present"
 assert "Fort Lauderdale, FL 33308" not in app, "Legacy ZIP code still present"
@@ -45,6 +46,8 @@ assert "Custom Design Windows" in html, "Original page metadata absent"
 assert 'id: "home-hero-title"' in app, "Coastal homepage hero missing"
 theme_asset = next((dist / "assets").glob("coastal-*.css"))
 theme_path = base + "assets/" + theme_asset.name
+footer_image = next((dist / "assets").glob("intracoastal-footer-*.webp"))
+assert f'image:"{base}assets/{footer_image.name}"' in app, "Footer window image is not linked"
 for image_name in ("intracoastal-window", "intracoastal-window-mobile"):
     image = next((dist / "assets").glob(f"{image_name}-[0-9a-f]*.webp"))
     image_path = base + "assets/" + image.name

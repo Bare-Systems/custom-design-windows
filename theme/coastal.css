@@ -97,8 +97,7 @@ main [class~="bg-white"] {
 }
 
 main h1,
-main h2,
-footer h3 {
+main h2 {
     font-family: var(--coastal-serif);
     font-weight: 400;
     letter-spacing: -.035em;
@@ -364,6 +363,200 @@ footer h3 {
 .project-gallery-contact {
     padding: clamp(2rem, 5vw, 4.5rem) var(--coastal-gutter);
     text-align: center;
+}
+
+.coastal-footer {
+    background: var(--coastal-teal-dark);
+    color: var(--coastal-white);
+    --footer-muted: #c3d3cd;
+    --footer-rule: #99bab344;
+}
+
+.coastal-footer-inner {
+    width: min(100% - 2 * var(--coastal-gutter), 75rem);
+    margin-inline: auto;
+}
+
+.coastal-footer-intro {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 5vw, 4.75rem);
+}
+
+.coastal-footer-location,
+.coastal-footer-label {
+    color: var(--coastal-sand);
+    font-size: .75rem;
+    font-weight: 650;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.coastal-footer-location {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+}
+
+.coastal-footer-location::before {
+    content: "";
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+}
+
+.coastal-footer-copy h2 {
+    max-width: 13ch;
+    margin-block: .25em .23em;
+    font: 400 clamp(2.5rem, 5vw, 4.65rem) / .98 var(--coastal-serif);
+    letter-spacing: -.05em;
+    text-wrap: balance;
+}
+
+.coastal-footer-description {
+    max-width: 28rem;
+    color: var(--footer-muted);
+}
+
+.coastal-footer-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 2.8rem;
+    margin-top: 1.45rem;
+    padding: .65rem .9rem;
+    border-radius: 3px;
+    background: var(--coastal-sand);
+    color: var(--coastal-teal-dark);
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.coastal-footer-cta:hover {
+    background: var(--coastal-sand-light);
+}
+
+.coastal-footer-cta:focus-visible {
+    outline-color: var(--coastal-white);
+}
+
+.coastal-footer-window {
+    overflow: hidden;
+    padding: .35rem;
+    border: 1px solid var(--footer-rule);
+}
+
+.coastal-footer-window img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 667;
+    object-fit: cover;
+}
+
+.coastal-footer-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) max-content max-content max-content;
+    gap: 1.5rem clamp(1.5rem, 3vw, 3.25rem);
+    padding-block: 2rem;
+    border-top: 1px solid var(--footer-rule);
+    font-size: .88rem;
+}
+
+.coastal-footer-brand a {
+    font: 400 clamp(1.55rem, 2.45vw, 2.15rem) / 1.03 var(--coastal-serif);
+    letter-spacing: -.035em;
+}
+
+.coastal-footer-brand p {
+    margin-top: .65rem;
+    color: var(--footer-muted);
+}
+
+.coastal-footer-label {
+    margin-bottom: .65rem;
+}
+
+.coastal-footer-pages {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    column-gap: 1.25rem;
+}
+
+.coastal-footer-details li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.85rem;
+}
+
+.coastal-footer-contact li:last-child {
+    margin-top: .35rem;
+    color: var(--footer-muted);
+}
+
+.coastal-footer-contact a {
+    overflow-wrap: anywhere;
+}
+
+.coastal-footer-social a {
+    gap: .5rem;
+}
+
+.coastal-footer-social svg {
+    flex: 0 0 auto;
+    color: var(--coastal-sand);
+}
+
+.coastal-footer-credits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .35rem 1rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--footer-rule);
+    color: var(--footer-muted);
+    font-size: .75rem;
+}
+
+.coastal-footer-details a:hover,
+.coastal-footer-credits a:hover {
+    color: var(--coastal-sand-light);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+
+@media (max-width: 1023px) {
+    .coastal-footer-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 639px) {
+    .coastal-footer-intro,
+    .coastal-footer-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .coastal-footer-details li a {
+        min-height: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .coastal-footer-cta {
+        transition: background-color 180ms ease;
+    }
+
+    .coastal-footer-cta span {
+        transition: transform 180ms ease;
+    }
+
+    .coastal-footer-cta:hover span {
+        transform: translateX(.15rem);
+    }
 }
 
 @media (max-width: 767px) {
