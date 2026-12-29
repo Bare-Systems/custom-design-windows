@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove the Twitter and chat-bubble icons from the shared footer.
 - Link the shared footer LinkedIn icon to Dale Iarossi’s profile.
 - Link the shared footer Instagram icon to Custom Design Windows on Instagram.
 - Link the homepage Facebook text and shared footer icon to the Custom Design Windows Facebook page.
