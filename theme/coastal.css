@@ -776,6 +776,119 @@ details[open] .coastal-disclosure-icon::after {
     }
 }
 
+.contact-intro {
+    padding: clamp(2rem, 4.25vw, 4rem) var(--coastal-page-gutter);
+    background: var(--coastal-sea-glass);
+    color: var(--coastal-teal-dark);
+}
+
+.contact-intro h1 {
+    margin-bottom: .28em;
+    font-size: clamp(2.8rem, 5.5vw, 5.5rem);
+    font-weight: 400;
+    line-height: .98;
+    letter-spacing: -.055em;
+}
+
+.contact-intro p {
+    max-width: 58ch;
+    margin-inline: 0;
+    color: var(--coastal-ink);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.55;
+}
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: clamp(1.4rem, 3.5vw, 3.75rem);
+    padding: clamp(1.9rem, 4vw, 4rem) var(--coastal-page-gutter);
+}
+
+.contact-sidebar {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.6rem);
+}
+
+.contact-details,
+.contact-callout,
+.contact-form {
+    padding: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.contact-details {
+    padding-inline: 0;
+    border-top: 1px solid var(--coastal-rule);
+    background: var(--coastal-paper);
+}
+
+.contact-details a {
+    overflow-wrap: anywhere;
+}
+
+.contact-form {
+    border: 1px solid var(--coastal-rule);
+    background: var(--coastal-white);
+    border-radius: 3px;
+}
+
+.contact-callout {
+    background: var(--coastal-teal-dark);
+    color: var(--coastal-white);
+    border-radius: 3px;
+}
+
+.contact-callout p {
+    max-width: 45ch;
+}
+
+.contact-callout a {
+    border-radius: 3px;
+    color: var(--coastal-teal-dark);
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+.contact-layout h3 {
+    margin-bottom: .55em;
+    font: 400 clamp(1.65rem, 2.7vw, 2.5rem) / 1.08 var(--coastal-serif);
+    letter-spacing: -.035em;
+}
+
+:is(.contact-details, .contact-form) h3 {
+    color: var(--coastal-teal-dark);
+}
+
+.contact-form :is(input, select, textarea) {
+    min-height: 44px;
+    border-color: var(--coastal-rule);
+    border-radius: 3px;
+    background-color: var(--coastal-white);
+}
+
+.contact-form :is(input, select, textarea):focus {
+    outline: 2px solid var(--coastal-teal);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.contact-form button[type="submit"] {
+    min-height: 44px;
+    border-radius: 3px;
+    background: var(--coastal-teal-dark);
+}
+
+.contact-form button[type="submit"]:enabled:hover {
+    background: var(--coastal-teal);
+}
+
+@media (max-width: 767px) {
+    .contact-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .coastal-footer {
     background: var(--coastal-teal-dark);
     color: var(--coastal-white);

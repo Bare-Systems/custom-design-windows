@@ -254,6 +254,33 @@ def apply_consultation_buttons(app: str, base: str) -> str:
     return app
 
 
+def apply_contact_theme(app: str) -> str:
+    page = re.search(
+        r'c\.jsx\(qn,\{title:"Contact Us",description:"[^"]+"\}\),'
+        r'(?P<layout>c\.jsxs\("div",.*?)(?=\]\}\)\},mN=\(\)=>)',
+        app,
+        re.S,
+    )
+    if not page:
+        raise ValueError("Cannot safely locate the original Contact page layout")
+    layout = page["layout"]
+    classes = (
+        ("max-w-6xl mx-auto px-4 py-16", "contact-page"),
+        ("text-center mb-12", "contact-intro"),
+        ("grid md:grid-cols-2 gap-12", "contact-layout"),
+        ("space-y-8", "contact-sidebar"),
+        ("bg-[#f8f9fa] p-8 rounded-lg border border-gray-100", "contact-details"),
+        ("bg-[#1a1a1a] text-white p-8 rounded-lg text-center", "contact-callout"),
+        ("bg-white p-8 rounded-lg shadow-sm border border-gray-100", "contact-form"),
+    )
+    for original, themed in classes:
+        needle = f'className:"{original}"'
+        if layout.count(needle) != 1:
+            raise ValueError(f"Cannot safely locate the {themed} section")
+        layout = layout.replace(needle, f'className:"{themed}"')
+    return app[:page.start("layout")] + layout + app[page.end("layout"):]
+
+
 def build() -> None:
     base = validated_base()
     manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
@@ -308,6 +335,7 @@ def build() -> None:
     app = apply_faq_theme(app)
     app = apply_studio_pages(app, base, project_photos["ocean-view-living-room-drapery.webp"])
     app = apply_consultation_buttons(app, base)
+    app = apply_contact_theme(app)
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
         'c.jsx("button",{"aria-label":"Open navigation",className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
