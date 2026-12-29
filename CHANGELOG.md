@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Link the homepage Facebook text and shared footer icon to the Custom Design Windows Facebook page.
 - Update the homepage to say over 40 years in business.
 - Present the five recent project photos edge to edge in a pinned Gallery that advances with scrolling.
 - Route the preview contact form through Cloudflare and send lead notifications as Custom Design Windows.

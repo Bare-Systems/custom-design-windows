@@ -57,6 +57,24 @@ def publish_asset(source: Path) -> str:
     return asset
 
 
+def update_facebook_links(app: str) -> str:
+    homepage_link = 'href:"https://facebook.com"'
+    footer_link = (
+        'href:"#",className:"w-10 h-10 rounded-full border border-white flex items-center '
+        'justify-center hover:bg-white hover:text-[#4a4a4a] transition-colors",children:c.jsx(P1,{size:20})'
+    )
+    if app.count(homepage_link) != 1 or app.count(footer_link) != 1:
+        raise ValueError("Cannot safely locate the homepage and footer Facebook links")
+
+    destination = 'href:"https://www.facebook.com/customdesignwindows/"'
+    footer_destination = (
+        destination + ',target:"_blank",rel:"noopener noreferrer",'
+        '"aria-label":"Custom Design Windows on Facebook"'
+    )
+    app = app.replace(homepage_link, destination)
+    return app.replace(footer_link, footer_link.replace('href:"#"', footer_destination))
+
+
 def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str) -> str:
     # Keep the original project photo with the introduction below the new hero.
     intro = 'c.jsxs("div",{className:"max-w-4xl mx-auto px-4 py-12",children:['
@@ -190,6 +208,7 @@ def build() -> None:
         app = app.replace(needle, '"' + target + '"')
 
     app = replace_company_address(app)
+    app = update_facebook_links(app)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
     app = apply_project_gallery(app, base)
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
