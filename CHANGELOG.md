@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Give Reviews a full-width coastal layout, a featured testimonial, and expandable excerpts for the remaining reviews.
 - Remove the standalone consultation strip between the Gallery and the footer.
 - Replace the homepage’s closing sections and the shared footer with a coastal consultation area, an Intracoastal window view, and compact navigation and contact details.
 - Remove the Twitter and chat-bubble icons from the shared footer.

@@ -119,7 +119,7 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
     return app.replace(original, hero + themed_intro + themed_photo)
 
 
-def apply_project_gallery(app: str, base: str) -> str:
+def publish_project_photos(base: str) -> dict:
     examples = (
         ("ocean-view-bedroom-shades.webp", 1320, 990, "49% 43%",
          "Roller shades and patterned drapes on two ocean-view bedroom windows"),
@@ -132,6 +132,19 @@ def apply_project_gallery(app: str, base: str) -> str:
         ("layered-bedroom-drapery.webp", 1320, 990, "53% 39%",
          "Sheer curtains framed by gray floor-length drapes in a bedroom"),
     )
+    return {
+        filename: {
+            "src": base + publish_asset(PROJECT_PHOTOS / filename),
+            "alt": alt,
+            "width": width,
+            "height": height,
+            "position": position,
+        }
+        for filename, width, height, position, alt in examples
+    }
+
+
+def apply_project_gallery(app: str, photos: list[dict]) -> str:
     old_gallery = re.search(
         r'mN=\(\)=>\{const e=\[[^\]]+\];return c\.jsxs\(Yn,\{children:\['
         r'(?P<metadata>c\.jsx\(qn,\{title:"Gallery",description:"[^"]+"\}\)),.*?\},(?=vN=\(\)=>)',
@@ -140,23 +153,29 @@ def apply_project_gallery(app: str, base: str) -> str:
     )
     if not old_gallery:
         raise ValueError("Cannot safely locate the original gallery page")
-    images = [
-        {
-            "src": base + publish_asset(PROJECT_PHOTOS / filename),
-            "alt": alt,
-            "width": width,
-            "height": height,
-            "position": position,
-        }
-        for filename, width, height, position, alt in examples
-    ]
-
     gallery = f'''mN=()=>c.jsxs(Yn, {{children: [
         {old_gallery["metadata"]},
-        c.jsx(ProjectGallery, {{react: m, jsxRuntime: c, photos: {json.dumps(images)},
+        c.jsx(ProjectGallery, {{react: m, jsxRuntime: c, photos: {json.dumps(photos)},
             resetScroll: m.useContext(Ka).navigationType === "PUSH"}})
     ]}}),'''
     return app[:old_gallery.start()] + gallery + app[old_gallery.end():]
+
+
+def apply_client_reviews(app: str, photo: dict) -> str:
+    legacy_reviews = re.search(
+        r'vN=\(\)=>\{const e=(?P<reviews>\[.*?\]);return c\.jsxs\(Yn,\{children:\['
+        r'(?P<metadata>c\.jsx\(qn,\{title:"Reviews & Testimonials",description:"[^"]+"\}\)),'
+        r'.*?\},(?=gN=\(\)=>)',
+        app,
+        re.S,
+    )
+    if not legacy_reviews:
+        raise ValueError("Cannot safely locate the original testimonials")
+    reviews = f'''vN=()=>c.jsxs(Yn, {{children: [
+        {legacy_reviews["metadata"]},
+        c.jsx(ClientReviews, {{jsxRuntime: c, photo: {json.dumps(photo)}, reviews: {legacy_reviews["reviews"]}}})
+    ]}}),'''
+    return app[:legacy_reviews.start()] + reviews + app[legacy_reviews.end():]
 
 
 def build() -> None:
@@ -173,6 +192,7 @@ def build() -> None:
     desktop_image = base + publish_asset(THEME / "intracoastal-window.webp")
     mobile_image = base + publish_asset(THEME / "intracoastal-window-mobile.webp")
     footer_image = base + publish_asset(THEME / "intracoastal-footer.webp")
+    project_photos = publish_project_photos(base)
 
     app_file = DEST / manifest["javascript"]
     original = app_file.read_text(encoding="utf-8")
@@ -207,7 +227,8 @@ def build() -> None:
     app = replace_company_address(app)
     app = apply_coastal_footer(app, base, footer_image)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
-    app = apply_project_gallery(app, base)
+    app = apply_project_gallery(app, list(project_photos.values()))
+    app = apply_client_reviews(app, project_photos["ocean-view-living-room-drapery.webp"])
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
@@ -245,7 +266,7 @@ def build() -> None:
         app = app.replace(legacy_call, upgraded_call)
     theme_components = [
         (THEME / filename).read_text(encoding="utf-8")
-        for filename in ("project-gallery.js", "coastal-footer.js")
+        for filename in ("project-gallery.js", "client-reviews.js", "coastal-footer.js")
     ]
     app_file.write_text("\n".join([runtime + marker + app, *theme_components]), encoding="utf-8")
     if "https://vibe.filesafe.space/" in app_file.read_text(encoding="utf-8"):
