@@ -1,4 +1,4 @@
-function ClientReviews({ jsxRuntime: { jsx, jsxs }, photo, reviews }) {
+function ClientReviews({ jsxRuntime: { jsx, jsxs }, reviews }) {
     const excerpts = [
         "Dale worked tirelessly to bring me different ideas, fabrics and installation options.",
         "Dale took her time with us to help with the style and fabric selection.",
@@ -36,18 +36,10 @@ function ClientReviews({ jsxRuntime: { jsx, jsxs }, photo, reviews }) {
         ] }, author);
     }
 
-    const { src, alt, width, height, position } = photo;
-
     return jsxs("div", { className: "client-reviews", children: [
         jsxs("section", { className: "client-reviews-intro", "aria-labelledby": "client-reviews-title", children: [
-            jsxs("div", { className: "client-reviews-intro-copy", children: [
-                jsx("h1", { id: "client-reviews-title", children: "Client reviews" }),
-                renderReview(reviews[0], 0),
-            ] }),
-            jsx("div", { className: "client-reviews-image", children: jsx("img", {
-                src, alt, width, height, style: { objectPosition: position },
-                decoding: "async", fetchPriority: "high",
-            }) }),
+            jsx("h1", { id: "client-reviews-title", children: "Client reviews" }),
+            renderReview(reviews[0], 0),
         ] }),
         jsxs("section", { className: "client-reviews-list", "aria-labelledby": "more-client-reviews", children: [
             jsx("h2", { id: "more-client-reviews", children: "More from our clients" }),
