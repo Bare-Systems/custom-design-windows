@@ -58,27 +58,28 @@ def publish_asset(source: Path) -> str:
 
 
 def update_social_links(app: str) -> str:
-    facebook = 'href:"https://www.facebook.com/customdesignwindows/"'
+    facebook = "https://www.facebook.com/customdesignwindows/"
     homepage_link = 'href:"https://facebook.com"'
     if app.count(homepage_link) != 1:
         raise ValueError("Cannot safely locate the homepage Facebook link")
-    app = app.replace(homepage_link, facebook)
+    app = app.replace(homepage_link, f'href:"{facebook}"')
 
     footer_links = (
-        ("Facebook", "P1", facebook),
-        ("Instagram", "R1", 'href:"https://www.instagram.com/customdesignwindows"'),
+        ("Custom Design Windows on Facebook", "P1", facebook),
+        ("Custom Design Windows on Instagram", "R1", "https://www.instagram.com/customdesignwindows"),
+        ("Dale Iarossi on LinkedIn", "j1", "https://www.linkedin.com/in/dale-iarossi-1387bb2b/"),
     )
-    for platform, icon, destination in footer_links:
+    for label, icon, destination in footer_links:
         footer_link = (
             'href:"#",className:"w-10 h-10 rounded-full border border-white flex items-center '
             'justify-center hover:bg-white hover:text-[#4a4a4a] transition-colors",'
             f'children:c.jsx({icon},{{size:20}})'
         )
         if app.count(footer_link) != 1:
-            raise ValueError(f"Cannot safely locate the footer {platform} link")
+            raise ValueError(f"Cannot safely locate the footer link for {label}")
         footer_destination = (
-            destination + ',target:"_blank",rel:"noopener noreferrer",'
-            f'"aria-label":"Custom Design Windows on {platform}"'
+            f'href:"{destination}",target:"_blank",rel:"noopener noreferrer",'
+            f'"aria-label":"{label}"'
         )
         app = app.replace(footer_link, footer_link.replace('href:"#"', footer_destination))
     return app
