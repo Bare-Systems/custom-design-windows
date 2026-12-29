@@ -28,7 +28,7 @@ function ClientReviews({ jsxRuntime: { jsx, jsxs }, reviews }) {
                 jsxs("summary", { "aria-describedby": authorId, children: [
                     jsx("span", { className: "client-review-expand", children: "Read full review" }),
                     jsx("span", { className: "client-review-collapse", children: "Close full review" }),
-                    jsx("span", { className: "client-review-toggle", "aria-hidden": true }),
+                    jsx("span", { className: "coastal-disclosure-icon", "aria-hidden": true }),
                 ] }),
                 jsx("blockquote", { className: "client-review-full", children:
                     paragraphs.map((paragraph, number) => jsx("p", { children: paragraph }, number)) }),

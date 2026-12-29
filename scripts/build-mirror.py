@@ -175,6 +175,23 @@ def apply_client_reviews(app: str) -> str:
     return app[:legacy_reviews.start()] + reviews + app[legacy_reviews.end():]
 
 
+def apply_faq_theme(app: str) -> str:
+    legacy_faq = re.search(
+        r'gN=\(\)=>c\.jsxs\(Yn,\{children:\['
+        r'(?P<metadata>c\.jsx\(qn,\{title:"Custom Window Treatments FAQ",description:"[^"]+"\}\)),'
+        r'.*?\]\}\),(?=yN=new sC)',
+        app,
+        re.S,
+    )
+    if not legacy_faq:
+        raise ValueError("Cannot safely locate the original FAQ page")
+    faq = f'''gN=()=>c.jsxs(Yn, {{children: [
+        {legacy_faq["metadata"]},
+        c.jsx(TreatmentFaq, {{jsxRuntime: c}})
+    ]}}),'''
+    return app[:legacy_faq.start()] + faq + app[legacy_faq.end():]
+
+
 def build() -> None:
     base = validated_base()
     manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
@@ -225,6 +242,7 @@ def build() -> None:
     app = apply_home_theme(app, base, desktop_image, mobile_image)
     app = apply_project_gallery(app, base)
     app = apply_client_reviews(app)
+    app = apply_faq_theme(app)
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
@@ -262,7 +280,7 @@ def build() -> None:
         app = app.replace(legacy_call, upgraded_call)
     theme_components = [
         (THEME / filename).read_text(encoding="utf-8")
-        for filename in ("project-gallery.js", "client-reviews.js", "coastal-footer.js")
+        for filename in ("project-gallery.js", "client-reviews.js", "treatment-faq.js", "coastal-footer.js")
     ]
     app_file.write_text("\n".join([runtime + marker + app, *theme_components]), encoding="utf-8")
     if "https://vibe.filesafe.space/" in app_file.read_text(encoding="utf-8"):

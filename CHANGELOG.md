@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Widen the FAQ, make each question expandable, and fold the consultation callout into the shared footer.
 - Give Reviews a full-width, text-only coastal layout with a featured testimonial and expandable excerpts.
 - Remove the standalone consultation strip between the Gallery and the footer.
 - Replace the homepage’s closing sections and the shared footer with a coastal consultation area, an Intracoastal window view, and compact navigation and contact details.

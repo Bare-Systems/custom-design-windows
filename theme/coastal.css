@@ -7,8 +7,11 @@
     --coastal-sand: #e8d8b9;
     --coastal-sand-light: #f6e9d0;
     --coastal-brass: #795e38;
+    --coastal-sea-glass: #dfeae4;
+    --coastal-rule: #b4c5bc;
     --coastal-serif: Georgia, "Times New Roman", serif;
     --coastal-gutter: clamp(1.25rem, 5vw, 5rem);
+    --coastal-page-gutter: clamp(1.25rem, 3.25vw, 3.5rem);
 }
 
 body {
@@ -361,8 +364,6 @@ main h2 {
 }
 
 .client-reviews {
-    --reviews-gutter: clamp(1.25rem, 3.25vw, 3.5rem);
-    --reviews-line: #b4c5bc;
     --reviews-muted: #49635b;
 }
 
@@ -371,8 +372,8 @@ main h2 {
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     align-items: start;
     gap: clamp(1.4rem, 5vw, 5rem);
-    padding: clamp(2.1rem, 5vw, 5.15rem) var(--reviews-gutter);
-    background: #dfeae4;
+    padding: clamp(2.1rem, 5vw, 5.15rem) var(--coastal-page-gutter);
+    background: var(--coastal-sea-glass);
     color: var(--coastal-teal-dark);
 }
 
@@ -426,7 +427,8 @@ main h2 {
     list-style: none;
 }
 
-.client-review-details summary::-webkit-details-marker {
+.client-review-details summary::-webkit-details-marker,
+.treatment-faq-question summary::-webkit-details-marker {
     display: none;
 }
 
@@ -435,19 +437,21 @@ main h2 {
     text-underline-offset: .23em;
 }
 
-.client-review-details summary:focus-visible {
+.client-review-details summary:focus-visible,
+.treatment-faq-question summary:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
 }
 
-.client-review-toggle {
+.coastal-disclosure-icon {
     position: relative;
-    width: .72rem;
-    height: .72rem;
+    flex: none;
+    width: var(--disclosure-icon-size, .72rem);
+    height: var(--disclosure-icon-size, .72rem);
 }
 
-.client-review-toggle::before,
-.client-review-toggle::after {
+.coastal-disclosure-icon::before,
+.coastal-disclosure-icon::after {
     position: absolute;
     top: 50%;
     left: 0;
@@ -457,11 +461,11 @@ main h2 {
     content: "";
 }
 
-.client-review-toggle::after {
+.coastal-disclosure-icon::after {
     transform: rotate(90deg);
 }
 
-.client-review-details[open] .client-review-toggle::after {
+details[open] .coastal-disclosure-icon::after {
     transform: rotate(0deg);
 }
 
@@ -483,7 +487,7 @@ main h2 {
 }
 
 .client-reviews-list {
-    padding: clamp(2.1rem, 4.5vw, 4.35rem) var(--reviews-gutter);
+    padding: clamp(2.1rem, 4.5vw, 4.35rem) var(--coastal-page-gutter);
 }
 
 .client-reviews-list h2 {
@@ -501,7 +505,7 @@ main h2 {
 
 .client-reviews-grid .client-review {
     padding-block: clamp(1.25rem, 2vw, 2rem);
-    border-top: 1px solid var(--reviews-line);
+    border-top: 1px solid var(--coastal-rule);
 }
 
 @media (max-width: 959px) {
@@ -526,8 +530,83 @@ main h2 {
         animation-delay: 70ms;
     }
 
-    .client-review-toggle::after {
+    .coastal-disclosure-icon::after {
         transition: transform 160ms ease;
+    }
+}
+
+.treatment-faq {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    color: var(--coastal-teal-dark);
+}
+
+.treatment-faq-heading,
+.treatment-faq-questions {
+    padding: clamp(2.25rem, 5vw, 5rem) var(--coastal-page-gutter);
+}
+
+.treatment-faq-heading {
+    background: var(--coastal-sea-glass);
+}
+
+.treatment-faq-heading h1 {
+    max-width: 13ch;
+    font-size: clamp(2.65rem, 5vw, 5.5rem);
+    line-height: .98;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+}
+
+.treatment-faq-question {
+    border-top: 1px solid var(--coastal-rule);
+}
+
+.treatment-faq-question:last-child {
+    border-bottom: 1px solid var(--coastal-rule);
+}
+
+.treatment-faq-question summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    min-height: 3.75rem;
+    padding-block: clamp(.85rem, 1.5vw, 1.35rem);
+    font: 400 clamp(1.2rem, 2vw, 1.85rem) / 1.22 var(--coastal-serif);
+    letter-spacing: -.02em;
+    cursor: pointer;
+    list-style: none;
+    --disclosure-icon-size: 1rem;
+}
+
+.treatment-faq-question summary:hover span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .19em;
+}
+
+.treatment-faq-answer {
+    max-width: 69ch;
+    padding: 0 clamp(1.5rem, 3vw, 2.5rem) clamp(1.2rem, 2vw, 1.75rem) 0;
+    color: var(--coastal-ink);
+    line-height: 1.65;
+}
+
+.treatment-faq-answer p + p {
+    margin-top: .75rem;
+}
+
+@media (max-width: 767px) {
+    .treatment-faq {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .treatment-faq-heading h1,
+    .treatment-faq-question[open] .treatment-faq-answer {
+        animation: coastal-hero-enter 240ms ease-out both;
     }
 }
 
