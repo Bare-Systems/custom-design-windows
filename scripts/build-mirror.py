@@ -57,22 +57,31 @@ def publish_asset(source: Path) -> str:
     return asset
 
 
-def update_facebook_links(app: str) -> str:
+def update_social_links(app: str) -> str:
+    facebook = 'href:"https://www.facebook.com/customdesignwindows/"'
     homepage_link = 'href:"https://facebook.com"'
-    footer_link = (
-        'href:"#",className:"w-10 h-10 rounded-full border border-white flex items-center '
-        'justify-center hover:bg-white hover:text-[#4a4a4a] transition-colors",children:c.jsx(P1,{size:20})'
-    )
-    if app.count(homepage_link) != 1 or app.count(footer_link) != 1:
-        raise ValueError("Cannot safely locate the homepage and footer Facebook links")
+    if app.count(homepage_link) != 1:
+        raise ValueError("Cannot safely locate the homepage Facebook link")
+    app = app.replace(homepage_link, facebook)
 
-    destination = 'href:"https://www.facebook.com/customdesignwindows/"'
-    footer_destination = (
-        destination + ',target:"_blank",rel:"noopener noreferrer",'
-        '"aria-label":"Custom Design Windows on Facebook"'
+    footer_links = (
+        ("Facebook", "P1", facebook),
+        ("Instagram", "R1", 'href:"https://www.instagram.com/customdesignwindows"'),
     )
-    app = app.replace(homepage_link, destination)
-    return app.replace(footer_link, footer_link.replace('href:"#"', footer_destination))
+    for platform, icon, destination in footer_links:
+        footer_link = (
+            'href:"#",className:"w-10 h-10 rounded-full border border-white flex items-center '
+            'justify-center hover:bg-white hover:text-[#4a4a4a] transition-colors",'
+            f'children:c.jsx({icon},{{size:20}})'
+        )
+        if app.count(footer_link) != 1:
+            raise ValueError(f"Cannot safely locate the footer {platform} link")
+        footer_destination = (
+            destination + ',target:"_blank",rel:"noopener noreferrer",'
+            f'"aria-label":"Custom Design Windows on {platform}"'
+        )
+        app = app.replace(footer_link, footer_link.replace('href:"#"', footer_destination))
+    return app
 
 
 def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str) -> str:
@@ -208,7 +217,7 @@ def build() -> None:
         app = app.replace(needle, '"' + target + '"')
 
     app = replace_company_address(app)
-    app = update_facebook_links(app)
+    app = update_social_links(app)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
     app = apply_project_gallery(app, base)
     app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
