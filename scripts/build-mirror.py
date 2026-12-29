@@ -107,8 +107,7 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
             c.jsxs("h1", {{id: "home-hero-title", children: ["Custom Design", c.jsx("br", {{}}), " Windows"]}}),
             c.jsx("p", {{className: "home-hero-description", children: "Made-to-measure draperies, shades and blinds."}}),
             c.jsxs("div", {{className: "home-hero-actions", children: [
-                c.jsx(Te, {{to: {json.dumps(base + 'contact')}, className: "home-hero-consultation",
-                    children: "Free in-home consultation"}}),
+                c.jsx(ConsultationButton, {{jsxRuntime: c, Link: Te, to: {json.dumps(base + 'contact')}}}),
                 c.jsx("a", {{href: "tel:954-654-0821", className: "home-hero-phone", children: "(954) 654-0821"}})
             ]}})
         ]}})
@@ -192,6 +191,34 @@ def apply_faq_theme(app: str) -> str:
     return app[:legacy_faq.start()] + faq + app[legacy_faq.end():]
 
 
+def apply_consultation_buttons(app: str, base: str) -> str:
+    contact = json.dumps(base + "contact")
+    button = f'c.jsx(ConsultationButton,{{jsxRuntime:c,Link:Te,to:{contact}}})'
+    header = (
+        f'c.jsx(Te,{{to:{contact},className:"bg-[#b8a970] text-black px-6 py-2 rounded-full font-medium '
+        'hover:bg-[#a39660] transition-colors flex items-center gap-2",children:"⭐ Free 1 hr Consultation"})'
+    )
+    mobile = (
+        f'c.jsxs(Te,{{to:{contact},className:"flex-1 flex flex-col items-center justify-center py-3 '
+        'bg-[#b8a970] text-black hover:bg-[#a39660] transition-colors",children:['
+        'c.jsx(N1,{size:20,className:"mb-1"}),c.jsx("span",{className:"text-xs font-medium",children:"Free Consult"})]})'
+    )
+    page_link = (
+        f'c.jsx(Te,{{to:{contact},className:"inline-block text-xl font-bold hover:text-[#b8a970] '
+        'transition-colors underline",children:"Get a FREE 1st Time In-Home Consultation Today"})'
+    )
+    replacements = (
+        (header, button, 1),
+        (mobile, f'c.jsx("div",{{className:"mobile-consultation",children:{button}}})', 1),
+        (page_link, button, 2),
+    )
+    for original, replacement, expected_count in replacements:
+        if app.count(original) != expected_count:
+            raise ValueError("Cannot safely locate the original consultation links")
+        app = app.replace(original, replacement)
+    return app
+
+
 def build() -> None:
     base = validated_base()
     manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
@@ -243,7 +270,7 @@ def build() -> None:
     app = apply_project_gallery(app, base)
     app = apply_client_reviews(app)
     app = apply_faq_theme(app)
-    app = app.replace('children:"⭐ Free 1 hr Consultation"', 'children:"Free 1-hour consultation"')
+    app = apply_consultation_buttons(app, base)
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
         'c.jsx("button",{"aria-label":"Open navigation",className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
@@ -280,7 +307,10 @@ def build() -> None:
         app = app.replace(legacy_call, upgraded_call)
     theme_components = [
         (THEME / filename).read_text(encoding="utf-8")
-        for filename in ("project-gallery.js", "client-reviews.js", "treatment-faq.js", "coastal-footer.js")
+        for filename in (
+            "project-gallery.js", "client-reviews.js", "treatment-faq.js", "coastal-footer.js",
+            "consultation-button.js",
+        )
     ]
     app_file.write_text("\n".join([runtime + marker + app, *theme_components]), encoding="utf-8")
     if "https://vibe.filesafe.space/" in app_file.read_text(encoding="utf-8"):

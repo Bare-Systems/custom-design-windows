@@ -95,8 +95,42 @@ main [class~="bg-white"] {
     border-color: var(--coastal-sand);
 }
 
-#root header a[class~="bg-[#b8a970]"] {
+.consultation-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.85rem;
+    padding: .7rem 1.15rem;
     border-radius: 3px;
+    background: var(--coastal-sand);
+    color: var(--coastal-teal-dark);
+    font-size: .9rem;
+    font-weight: 650;
+    line-height: 1.35;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color 180ms ease;
+}
+
+.consultation-button:hover {
+    background: var(--coastal-sand-light);
+}
+
+.consultation-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+:where(header, footer, .home-hero, .mobile-consultation) .consultation-button:focus-visible {
+    outline-color: var(--coastal-white);
+}
+
+.mobile-consultation {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem;
 }
 
 main h1,
@@ -182,35 +216,16 @@ main h2 {
     margin-top: 1.65rem;
 }
 
-.home-hero-consultation,
 .home-hero-phone {
     display: inline-flex;
     align-items: center;
     min-height: 2.85rem;
     font-size: .9rem;
     font-weight: 650;
-    transition: background-color 180ms ease, color 180ms ease;
-}
-
-.home-hero-consultation {
-    padding: .7rem 1.15rem;
-    border-radius: 3px;
-    background: var(--coastal-sand);
-    color: var(--coastal-teal-dark);
-}
-
-.home-hero-consultation:hover {
-    background: var(--coastal-sand-light);
-}
-
-.home-hero-consultation:focus-visible {
-    outline-color: var(--coastal-white);
-}
-
-.home-hero-phone {
     text-decoration: underline;
     text-decoration-color: var(--coastal-sand);
     text-underline-offset: .38em;
+    transition: color 180ms ease;
 }
 
 .home-hero-phone:hover {
@@ -665,27 +680,8 @@ details[open] .coastal-disclosure-icon::after {
     color: var(--footer-muted);
 }
 
-.coastal-footer-cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    min-height: 2.8rem;
+.coastal-footer-copy .consultation-button {
     margin-top: 1.45rem;
-    padding: .65rem .9rem;
-    border-radius: 3px;
-    background: var(--coastal-sand);
-    color: var(--coastal-teal-dark);
-    font-size: .875rem;
-    font-weight: 650;
-}
-
-.coastal-footer-cta:hover {
-    background: var(--coastal-sand-light);
-}
-
-.coastal-footer-cta:focus-visible {
-    outline-color: var(--coastal-white);
 }
 
 .coastal-footer-window {
@@ -790,20 +786,6 @@ details[open] .coastal-disclosure-icon::after {
     }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .coastal-footer-cta {
-        transition: background-color 180ms ease;
-    }
-
-    .coastal-footer-cta span {
-        transition: transform 180ms ease;
-    }
-
-    .coastal-footer-cta:hover span {
-        transform: translateX(.15rem);
-    }
-}
-
 @media (max-width: 767px) {
     #root header > .container {
         padding-block: .6rem;
@@ -823,7 +805,7 @@ details[open] .coastal-disclosure-icon::after {
     }
 
     .project-gallery-toolbar {
-        /* Keep the gallery arrows above the fixed Call Now / Free Consult bar. */
+        /* Keep the gallery arrows above the fixed mobile action bar. */
         bottom: calc(65px + 1rem);
     }
 }

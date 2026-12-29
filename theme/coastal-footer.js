@@ -1,4 +1,5 @@
-function CoastalFooter({ jsxRuntime: { jsx, jsxs }, Link, base, image, icons }) {
+function CoastalFooter({ jsxRuntime, Link, base, image, icons }) {
+    const { jsx, jsxs } = jsxRuntime;
     const pages = [
         ["Home", ""],
         ["About", "about"],
@@ -22,10 +23,7 @@ function CoastalFooter({ jsxRuntime: { jsx, jsxs }, Link, base, image, icons }) 
                 jsx("h2", { children: "Let’s talk about your windows." }),
                 jsx("p", { className: "coastal-footer-description",
                     children: "Find the right balance of light, privacy, and a view." }),
-                jsxs(Link, { to: base + "contact", className: "coastal-footer-cta", children: [
-                    "Request a free in-home consultation",
-                    jsx("span", { "aria-hidden": true, children: "→" }),
-                ] }),
+                jsx(ConsultationButton, { jsxRuntime, Link, to: base + "contact" }),
             ] }),
             jsx("div", { className: "coastal-footer-window", children: jsx("img", {
                 src: image, width: 1200, height: 667, alt: "", loading: "lazy", decoding: "async",
