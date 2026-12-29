@@ -118,7 +118,7 @@ def apply_home_theme(app: str, base: str, desktop_image: str, mobile_image: str)
     return app.replace(original, hero + themed_intro + themed_photo)
 
 
-def apply_project_gallery(app: str, base: str) -> str:
+def publish_project_photos(base: str) -> dict:
     examples = (
         ("ocean-view-bedroom-shades.webp", 1320, 990, "49% 43%",
          "Roller shades and patterned drapes on two ocean-view bedroom windows"),
@@ -131,6 +131,19 @@ def apply_project_gallery(app: str, base: str) -> str:
         ("layered-bedroom-drapery.webp", 1320, 990, "53% 39%",
          "Sheer curtains framed by gray floor-length drapes in a bedroom"),
     )
+    return {
+        filename: {
+            "src": base + publish_asset(PROJECT_PHOTOS / filename),
+            "alt": alt,
+            "width": width,
+            "height": height,
+            "position": position,
+        }
+        for filename, width, height, position, alt in examples
+    }
+
+
+def apply_project_gallery(app: str, photos: list[dict]) -> str:
     old_gallery = re.search(
         r'mN=\(\)=>\{const e=\[[^\]]+\];return c\.jsxs\(Yn,\{children:\['
         r'(?P<metadata>c\.jsx\(qn,\{title:"Gallery",description:"[^"]+"\}\)),.*?\},(?=vN=\(\)=>)',
@@ -139,16 +152,6 @@ def apply_project_gallery(app: str, base: str) -> str:
     )
     if not old_gallery:
         raise ValueError("Cannot safely locate the original gallery page")
-    photos = [
-        {
-            "src": base + publish_asset(PROJECT_PHOTOS / filename),
-            "alt": alt,
-            "width": width,
-            "height": height,
-            "position": position,
-        }
-        for filename, width, height, position, alt in examples
-    ]
     gallery = f'''mN=()=>c.jsxs(Yn, {{children: [
         {old_gallery["metadata"]},
         c.jsx(ProjectGallery, {{react: m, jsxRuntime: c, photos: {json.dumps(photos)},
@@ -191,6 +194,43 @@ def apply_faq_theme(app: str) -> str:
     return app[:legacy_faq.start()] + faq + app[legacy_faq.end():]
 
 
+def apply_studio_pages(app: str, base: str, treatment_photo: dict) -> str:
+    pages = (
+        ("pN", "hN", "About Us", "StudioAbout", 2, 'className:"text-lg leading-relaxed",',
+         {"image": base + "assets/2e3e7707-4c0d-4d42-96cb-6254e68f5c2f.jpg"}),
+        ("dN", "fN", "Window Treatments", "StudioTreatments", 4, '(?:className:"text-lg",)?',
+         {"photo": treatment_photo}),
+    )
+    for name, next_name, title, component, count, paragraph_class, media in pages:
+        legacy_page = re.search(
+            rf'{name}=\(\)=>c\.jsxs\(Yn,\{{children:\['
+            rf'(?P<metadata>c\.jsx\(qn,\{{title:"{title}",description:"[^"]+"\}}\)),'
+            rf'(?P<body>.*?)\]\}}\),(?={next_name}=\(\)=>)',
+            app,
+            re.S,
+        )
+        if not legacy_page:
+            raise ValueError(f"Cannot safely locate the original {title} page")
+        paragraphs = re.findall(
+            rf'c\.jsx\("p",\{{{paragraph_class}children:("(?:[^"\\]|\\.)*")\}}\)',
+            legacy_page["body"],
+        )
+        if len(paragraphs) != count:
+            raise ValueError(f"Cannot safely locate the original {title} copy")
+
+        props = json.dumps({
+            "contact": base + "contact",
+            "paragraphs": [json.loads(paragraph) for paragraph in paragraphs],
+            **media,
+        })
+        themed_page = f'''{name}=()=>c.jsxs(Yn, {{children: [
+            {legacy_page["metadata"]},
+            c.jsx({component}, {{jsxRuntime: c, Link: Te, ...{props}}})
+        ]}}),'''
+        app = app[:legacy_page.start()] + themed_page + app[legacy_page.end():]
+    return app
+
+
 def apply_consultation_buttons(app: str, base: str) -> str:
     contact = json.dumps(base + "contact")
     button = f'c.jsx(ConsultationButton,{{jsxRuntime:c,Link:Te,to:{contact}}})'
@@ -203,17 +243,12 @@ def apply_consultation_buttons(app: str, base: str) -> str:
         'bg-[#b8a970] text-black hover:bg-[#a39660] transition-colors",children:['
         'c.jsx(N1,{size:20,className:"mb-1"}),c.jsx("span",{className:"text-xs font-medium",children:"Free Consult"})]})'
     )
-    page_link = (
-        f'c.jsx(Te,{{to:{contact},className:"inline-block text-xl font-bold hover:text-[#b8a970] '
-        'transition-colors underline",children:"Get a FREE 1st Time In-Home Consultation Today"})'
-    )
     replacements = (
-        (header, button, 1),
-        (mobile, f'c.jsx("div",{{className:"mobile-consultation",children:{button}}})', 1),
-        (page_link, button, 2),
+        (header, button),
+        (mobile, f'c.jsx("div",{{className:"mobile-consultation",children:{button}}})'),
     )
-    for original, replacement, expected_count in replacements:
-        if app.count(original) != expected_count:
+    for original, replacement in replacements:
+        if app.count(original) != 1:
             raise ValueError("Cannot safely locate the original consultation links")
         app = app.replace(original, replacement)
     return app
@@ -233,6 +268,7 @@ def build() -> None:
     desktop_image = base + publish_asset(THEME / "intracoastal-window.webp")
     mobile_image = base + publish_asset(THEME / "intracoastal-window-mobile.webp")
     footer_image = base + publish_asset(THEME / "intracoastal-footer.webp")
+    project_photos = publish_project_photos(base)
 
     app_file = DEST / manifest["javascript"]
     original = app_file.read_text(encoding="utf-8")
@@ -267,9 +303,10 @@ def build() -> None:
     app = replace_company_address(app)
     app = apply_coastal_footer(app, base, footer_image)
     app = apply_home_theme(app, base, desktop_image, mobile_image)
-    app = apply_project_gallery(app, base)
+    app = apply_project_gallery(app, list(project_photos.values()))
     app = apply_client_reviews(app)
     app = apply_faq_theme(app)
+    app = apply_studio_pages(app, base, project_photos["ocean-view-living-room-drapery.webp"])
     app = apply_consultation_buttons(app, base)
     app = app.replace(
         'c.jsx("button",{className:"p-2 hover:bg-white/10 rounded-md transition-colors",',
@@ -309,7 +346,7 @@ def build() -> None:
         (THEME / filename).read_text(encoding="utf-8")
         for filename in (
             "project-gallery.js", "client-reviews.js", "treatment-faq.js", "coastal-footer.js",
-            "consultation-button.js",
+            "consultation-button.js", "studio-pages.js",
         )
     ]
     app_file.write_text("\n".join([runtime + marker + app, *theme_components]), encoding="utf-8")

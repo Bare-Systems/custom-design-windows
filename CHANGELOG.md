@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Refresh About and Treatments with wider coastal layouts, clearer sections, and an updated Treatments project photo.
 - Use the same sand-colored “Free 1-hour consultation” button for the site’s consultation links.
 - Widen the FAQ, make each question expandable, and fold the consultation callout into the shared footer.
 - Give Reviews a full-width, text-only coastal layout with a featured testimonial and expandable excerpts.
