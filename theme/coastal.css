@@ -360,11 +360,6 @@ main h2 {
     color: var(--coastal-teal-dark);
 }
 
-.project-gallery-contact {
-    padding: clamp(2rem, 5vw, 4.5rem) var(--coastal-gutter);
-    text-align: center;
-}
-
 .coastal-footer {
     background: var(--coastal-teal-dark);
     color: var(--coastal-white);

@@ -134,19 +134,12 @@ def apply_project_gallery(app: str, base: str) -> str:
     )
     old_gallery = re.search(
         r'mN=\(\)=>\{const e=\[[^\]]+\];return c\.jsxs\(Yn,\{children:\['
-        r'(?P<metadata>c\.jsx\(qn,\{title:"Gallery",description:"[^"]+"\}\)),(?P<content>.*?)\},(?=vN=\(\)=>)',
+        r'(?P<metadata>c\.jsx\(qn,\{title:"Gallery",description:"[^"]+"\}\)),.*?\},(?=vN=\(\)=>)',
         app,
         re.S,
     )
     if not old_gallery:
         raise ValueError("Cannot safely locate the original gallery page")
-    contact = re.search(
-        r'c\.jsx\(Te,\{to:"[^"]+",className:"[^"]+",children:"Get a FREE 1st Time In-Home Consultation Today"\}\)',
-        old_gallery["content"],
-    )
-    if not contact:
-        raise ValueError("Cannot locate the original gallery consultation link")
-
     images = [
         {
             "src": base + publish_asset(PROJECT_PHOTOS / filename),
@@ -161,8 +154,7 @@ def apply_project_gallery(app: str, base: str) -> str:
     gallery = f'''mN=()=>c.jsxs(Yn, {{children: [
         {old_gallery["metadata"]},
         c.jsx(ProjectGallery, {{react: m, jsxRuntime: c, photos: {json.dumps(images)},
-            resetScroll: m.useContext(Ka).navigationType === "PUSH"}}),
-        c.jsx("div", {{className: "project-gallery-contact", children: {contact[0]}}})
+            resetScroll: m.useContext(Ka).navigationType === "PUSH"}})
     ]}}),'''
     return app[:old_gallery.start()] + gallery + app[old_gallery.end():]
 
